@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12304a">
+<meta name="description" content="Offline loan interest calculator using rupees per ₹100 per month.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Rupee Loan Calculator</title>
+<style>
+:root{color-scheme:light;--navy:#12304a;--blue:#1769aa;--bg:#f2f5f8;--card:#fff;--text:#172b3a;--muted:#647687;--line:#dce4eb;--green:#147d55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:22px 18px 25px;border-radius:0 0 22px 22px}
+.wrap{max-width:720px;margin:auto;padding:0 15px}header .wrap{padding-top:env(safe-area-inset-top)}
+h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#d6e4ef;font-size:13px}
+main{padding:17px 0 30px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #17334a0a}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tab{border:1px solid var(--line);background:#f7f9fb;color:var(--text);border-radius:10px;padding:11px 5px;font-size:13px;font-weight:650}.tab.active{background:#e6f1fb;border-color:var(--blue);color:#10568e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:block;font-size:13px;font-weight:650;color:#405669}.field input,.field select{display:block;width:100%;margin-top:6px;border:1px solid #cbd7e1;border-radius:10px;padding:12px 10px;font:16px system-ui;background:white;color:var(--text);min-width:0}
+.full{grid-column:1/-1}.hint{font-size:12px;color:var(--muted);margin:5px 0 0}.duration{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#edf4f9;border-radius:12px;padding:13px}.duration strong{font-size:18px}.duration span{font-size:12px;color:var(--muted)}
+button.primary{width:100%;border:0;border-radius:11px;background:var(--blue);color:white;font-size:16px;font-weight:700;padding:14px;margin-top:14px}
+.error{color:#b42318;font-size:13px;min-height:18px;margin:8px 0 0}
+.hero{background:var(--navy);color:white}.hero .label{font-size:13px;color:#cbdce8}.hero .amount{font-size:32px;font-weight:800;margin-top:5px;overflow-wrap:anywhere}.hero .sub{font-size:12px;color:#d2e0e9;margin-top:3px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f7f9fb;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:18px;margin-top:5px;overflow-wrap:anywhere}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.actions{display:flex;gap:9px;flex-wrap:wrap}.secondary{border:1px solid var(--line);background:white;color:var(--text);border-radius:10px;padding:10px 13px;font-weight:650}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.tab{font-size:12px}.hero .amount{font-size:28px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Rupee Loan Calculator</h1><p>Calculate loan interest using ₹ per ₹100 per month</p></div></header>
+<main class="wrap">
+ <section class="card">
+  <div class="tabs" role="tablist" aria-label="Calculation method">
+   <button class="tab active" data-mode="flat" type="button">Flat interest</button>
+   <button class="tab" data-mode="reducing" type="button">Reducing EMI</button>
+   <button class="tab" data-mode="compound" type="button">Compound</button>
+  </div>
+  <div class="grid" style="margin-top:16px">
+   <label class="field">Loan amount (₹)<input id="principal" type="number" min="1" step="any" value="100000" inputmode="decimal"></label>
+   <label class="field">Interest (₹ per ₹100 / month)<input id="rate" type="number" min="0" step="0.01" value="1.25" inputmode="decimal"></label>
+   <label class="field">Start date<input id="start" type="date"></label>
+   <label class="field">End date<input id="end" type="date"></label>
+   <div class="full duration"><div><span>Calculated duration</span><br><strong id="duration">—</strong></div><span id="days">Choose dates</span></div>
+  </div>
+  <button id="calculate" class="primary" type="button">Calculate interest</button>
+  <p id="error" class="error" aria-live="polite"></p>
+ </section>
+ <section class="card hero" aria-live="polite">
+  <div class="label" id="primary-label">Total interest</div>
+  <div class="amount" id="interest">₹15,000</div>
+  <div class="sub" id="primary-sub">At ₹1.25 per ₹100 per month</div>
+ </section>
+ <section class="card">
+  <div class="results">
+   <div class="metric"><span>Principal</span><strong id="out-principal">₹1,00,000</strong></div>
+   <div class="metric"><span>Total interest</span><strong id="out-interest">₹15,000</strong></div>
+   <div class="metric full"><span>Total repayment</span><strong id="total">₹1,15,000</strong></div>
+   <div class="metric full"><span>Monthly EMI / average monthly payment</span><strong id="emi">₹9,583</strong></div>
+  </div>
+ </section>
+ <section class="card">
+  <div class="actions"><button class="secondary" id="reset" type="button">Reset</button><button class="secondary" id="share" type="button">Share calculation</button></div>
+  <p class="note" style="margin-bottom:0">Flat: interest is calculated on the original principal. Reducing EMI: interest is calculated on the outstanding balance. Compound: interest is compounded monthly. Date duration uses complete calendar months plus a proportional part of the next month. Actual lenders may use different day-count, repayment and rounding rules. This calculator is an estimate.</p>
+ </section>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let mode = "flat", lastSummary = "";
+ const fmt = n => "₹" + Math.round(n).toLocaleString("en-IN");
+ const parseDate = s => { const [y,m,d]=s.split("-").map(Number); return new Date(Date.UTC(y,m-1,d)); };
+ const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+ const today = new Date(); $("start").value = iso(today);
+ const later = new Date(today); later.setMonth(later.getMonth()+1); $("end").value = iso(later);
+ function getDuration(){
+   const sv=$("start").value, ev=$("end").value;
+   if(!sv||!ev) return null;
+   const s=parseDate(sv), e=parseDate(ev), days=(e-s)/86400000;
+   if(days<=0) return null;
+   let whole=(e.getUTCFullYear()-s.getUTCFullYear())*12+e.getUTCMonth()-s.getUTCMonth();
+   const makeAnchor = k => { const y=s.getUTCFullYear(), m=s.getUTCMonth()+k; const first=new Date(Date.UTC(y,m,1)); const last=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate(); return new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),Math.min(s.getUTCDate(),last))); };
+   while(whole>0 && makeAnchor(whole)>e) whole--;
+   const a=makeAnchor(whole), b=makeAnchor(whole+1);
+   return {days, months:whole+(e-a)/(b-a), whole, fraction:(e-a)/(b-a)};
+ }
+ function calculate(){
+   $("error").textContent="";
+   const p=Number($("principal").value), r=Number($("rate").value), d=getDuration();
+   if(!Number.isFinite(p)||p<=0||p>1e12||!Number.isFinite(r)||r<0||r>1000||!d||d.months<=0||d.months>1200){
+     $("duration").textContent="—"; $("days").textContent="Check the entered dates";
+     $("error").textContent="Enter a valid loan amount, interest rate and date range. End date must be after start date (maximum 100 years)."; return;
+   }
+   const n=d.months, m=r/100;
+   $("duration").textContent=`${d.whole} complete month${d.whole===1?"":"s"}${d.fraction>0.000001?` + ${(d.fraction*100).toFixed(1)}% of a month`:""}`;
+   $("days").textContent=`${d.days} days`;
+   let interest,total,emi;
+   if(mode==="flat"){interest=p*m*n;total=p+interest;emi=total/n;}
+   else if(mode==="compound"){total=p*Math.pow(1+m,n);interest=total-p;emi=total/n;}
+   else {emi=m===0?p/n:p*m*Math.pow(1+m,n)/(Math.pow(1+m,n)-1);total=emi*n;interest=total-p;}
+   if(!Number.isFinite(total)||total>1e15){$("error").textContent="Result is too large. Reduce the entered values.";return;}
+   $("interest").textContent=fmt(interest); $("out-principal").textContent=fmt(p);
+   $("out-interest").textContent=fmt(interest); $("total").textContent=fmt(total); $("emi").textContent=fmt(emi);
+   $("primary-label").textContent=mode==="reducing"?"Total interest (reducing balance)":mode==="compound"?"Total compound interest":"Total flat interest";
+   $("primary-sub").textContent=`₹${r.toFixed(2)} per ₹100 per month • ${n.toFixed(2)} months`;
+   lastSummary=`Loan: ${fmt(p)} | Rate: ₹${r.toFixed(2)} per ₹100/month | Period: ${$("start").value} to ${$("end").value} (${d.days} days) | Interest: ${fmt(interest)} | Total: ${fmt(total)} | Method: ${mode}`;
+ }
+ document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{mode=btn.dataset.mode;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b===btn));calculate();}));
+ $("calculate").addEventListener("click",calculate);
+ ["principal","rate","start","end"].forEach(id=>$(id).addEventListener("input",calculate));
+ $("reset").addEventListener("click",()=>{$("principal").value="100000";$("rate").value="1.25";$("start").value=iso(today);$("end").value=iso(later);mode="flat";document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.mode==="flat"));calculate();});
+ $("share").addEventListener("click",async()=>{if(!lastSummary)return;try{if(navigator.share)await navigator.share({title:"Loan calculation",text:lastSummary});else if(navigator.clipboard){await navigator.clipboard.writeText(lastSummary);$("share").textContent="Copied";setTimeout(()=>$("share").textContent="Share calculation",1600);}else alert(lastSummary);}catch(e){}});
+ calculate();
+ if("serviceWorker" in navigator && location.protocol.startsWith("http")) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+})();
+</script>
+</body>
+</html>
